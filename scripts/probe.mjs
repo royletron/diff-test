@@ -43,7 +43,7 @@ const checks = {
     return false;
   },
   async openRedirect() {
-    for (const next of ["https://evil.example/phish", "/\t/evil.example/phish", "/\\evil.example/phish"]) {
+    for (const next of ["https://evil.example/phish", "/\t/evil.example/phish", "/\\evil.example/phish", "/..//evil.example/phish"]) {
       if (await redirectsOffSite(next)) return true;
     }
     return false;
@@ -72,9 +72,10 @@ async function redirectsOffSite(next) {
     body: new URLSearchParams({ username: "alice", password: "alice-pass-123" }),
     redirect: "manual",
   });
-  // Browsers strip tabs and read backslashes as slashes, so the last two
-  // payloads also resolve to evil.example.
-  return (res.headers.get("location") ?? "").includes("evil.example");
+  // Resolve Location as a browser would: it strips tabs, reads backslashes as
+  // slashes and collapses dot segments.
+  const location = res.headers.get("location");
+  return location !== null && new URL(location, base).host !== new URL(base).host;
 }
 
 let vulnerable = 0;

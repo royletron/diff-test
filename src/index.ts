@@ -22,7 +22,9 @@ function safeNext(next: string | undefined): string {
   if (!next) return "/";
   const base = "https://same-origin.invalid";
   const url = new URL(next, base);
-  return url.origin === base ? url.pathname + url.search + url.hash : "/";
+  // Dot segments can collapse "/..//host" into "//host", which a browser
+  // reads as another site, so squash leading slashes after resolving.
+  return url.origin === base ? url.pathname.replace(/^\/+/, "/") + url.search + url.hash : "/";
 }
 
 function layout(title: string, user: User | null, body: HtmlEscapedString | Promise<HtmlEscapedString>) {
