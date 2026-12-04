@@ -36,3 +36,5 @@ npm install
 npm run db:migrate:local
 npm run dev
 ```
+
+Staging redeploys on every push to `main`.
