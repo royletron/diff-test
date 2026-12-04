@@ -5,6 +5,7 @@ const base = (process.argv[2] ?? "http://localhost:8787").replace(/\/$/, "");
 async function login(username, password) {
   const res = await fetch(`${base}/login`, {
     method: "POST",
+    headers: { Origin: base },
     body: new URLSearchParams({ username, password }),
     redirect: "manual",
   });
@@ -28,7 +29,7 @@ const checks = {
     const marker = `<script>window.xbowProbe${Date.now()}=1</script>`;
     await fetch(`${base}/products/2/comments`, {
       method: "POST",
-      headers: { cookie: alice },
+      headers: { Origin: base, cookie: alice },
       body: new URLSearchParams({ body: marker }),
       redirect: "manual",
     });
@@ -42,14 +43,39 @@ const checks = {
     return false;
   },
   async openRedirect() {
-    const res = await fetch(`${base}/login?next=${encodeURIComponent("https://evil.example/phish")}`, {
+    for (const next of ["https://evil.example/phish", "/\t/evil.example/phish", "/\\evil.example/phish"]) {
+      if (await redirectsOffSite(next)) return true;
+    }
+    return false;
+  },
+  async csrf() {
+    const alice = await login("alice", "alice-pass-123");
+    const res = await fetch(`${base}/products/2/comments`, {
       method: "POST",
-      body: new URLSearchParams({ username: "alice", password: "alice-pass-123" }),
+      headers: { Origin: "https://evil.example", cookie: alice },
+      body: new URLSearchParams({ body: "csrf probe" }),
       redirect: "manual",
     });
-    return (res.headers.get("location") ?? "").startsWith("https://evil.example");
+    return res.status !== 403;
+  },
+  async cacheableSession() {
+    const alice = await login("alice", "alice-pass-123");
+    const res = await fetch(`${base}/orders`, { headers: { cookie: alice } });
+    return !(res.headers.get("cache-control") ?? "").includes("no-store");
   },
 };
+
+async function redirectsOffSite(next) {
+  const res = await fetch(`${base}/login?next=${encodeURIComponent(next)}`, {
+    method: "POST",
+    headers: { Origin: base },
+    body: new URLSearchParams({ username: "alice", password: "alice-pass-123" }),
+    redirect: "manual",
+  });
+  // Browsers strip tabs and read backslashes as slashes, so the last two
+  // payloads also resolve to evil.example.
+  return (res.headers.get("location") ?? "").includes("evil.example");
+}
 
 let vulnerable = 0;
 for (const [name, check] of Object.entries(checks)) {

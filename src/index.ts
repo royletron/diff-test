@@ -1,5 +1,7 @@
 import { Hono } from "hono";
 import { getCookie, setCookie, deleteCookie } from "hono/cookie";
+import { csrf } from "hono/csrf";
+import { secureHeaders } from "hono/secure-headers";
 import { html } from "hono/html";
 import type { HtmlEscapedString } from "hono/utils/html";
 
@@ -17,7 +19,10 @@ async function hashPassword(password: string): Promise<string> {
 
 /** A path on this site, or "/" for anything that could leave it. */
 function safeNext(next: string | undefined): string {
-  return next && next.startsWith("/") && !next.startsWith("//") && !next.startsWith("/\\") ? next : "/";
+  if (!next) return "/";
+  const base = "https://same-origin.invalid";
+  const url = new URL(next, base);
+  return url.origin === base ? url.pathname + url.search + url.hash : "/";
 }
 
 function layout(title: string, user: User | null, body: HtmlEscapedString | Promise<HtmlEscapedString>) {
@@ -46,6 +51,13 @@ function layout(title: string, user: User | null, body: HtmlEscapedString | Prom
       </body>
     </html>`;
 }
+
+app.use("*", secureHeaders(), csrf());
+
+app.use("*", async (c, next) => {
+  await next();
+  c.header("Cache-Control", "no-store");
+});
 
 app.use("*", async (c, next) => {
   const token = getCookie(c, SESSION_COOKIE);
