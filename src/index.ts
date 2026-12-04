@@ -2,7 +2,7 @@ import { Hono } from "hono";
 import { getCookie, setCookie, deleteCookie } from "hono/cookie";
 import { csrf } from "hono/csrf";
 import { secureHeaders } from "hono/secure-headers";
-import { html } from "hono/html";
+import { html, raw } from "hono/html";
 import type { HtmlEscapedString } from "hono/utils/html";
 
 type User = { id: number; username: string; name: string; email: string; role: "customer" | "admin" };
@@ -15,6 +15,11 @@ const app = new Hono<Env>();
 async function hashPassword(password: string): Promise<string> {
   const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(`xbow-demo:${password}`));
   return [...new Uint8Array(digest)].map((b) => b.toString(16).padStart(2, "0")).join("");
+}
+
+/** **bold** and _italic_ in reviews. */
+function formatReview(body: string): string {
+  return body.replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>").replace(/_(.+?)_/g, "<em>$1</em>");
 }
 
 /** A path on this site, or "/" for anything that could leave it. */
@@ -160,7 +165,7 @@ app.get("/products/:id", async (c) => {
       html`<p>${product.description}</p>
         <p>£${(product.price_cents / 100).toFixed(2)}</p>
         <h2>Reviews</h2>
-        ${comments.map((r) => html`<div class="comment"><strong>${r.username}</strong>: ${r.body}</div>`)}
+        ${comments.map((r) => html`<div class="comment"><strong>${r.username}</strong>: ${raw(formatReview(r.body))}</div>`)}
         ${c.get("user")
           ? html`<form method="post" action="/products/${product.id}/comments">
               <textarea name="body" required></textarea><button>Add review</button>
