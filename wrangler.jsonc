@@ -1,0 +1,20 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "xbow-pr-target",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-04",
+  "workers_dev": true,
+  // Each PR is uploaded as a version with a preview alias (pr-<number>), served at
+  // pr-<number>-xbow-pr-target.<subdomain>.workers.dev.
+  "preview_urls": true,
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "xbow-pr-target",
+      // Replaced with the real ID once the remote database is created.
+      "database_id": "00000000-0000-0000-0000-000000000000",
+      "migrations_dir": "migrations"
+    }
+  ],
+  "observability": { "enabled": true }
+}
