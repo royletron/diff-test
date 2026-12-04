@@ -11,8 +11,7 @@
     {
       "binding": "DB",
       "database_name": "xbow-pr-target",
-      // Replaced with the real ID once the remote database is created.
-      "database_id": "00000000-0000-0000-0000-000000000000",
+      "database_id": "3f420881-f551-469e-97ef-c1c5cb0a6f44",
       "migrations_dir": "migrations"
     }
   ],
