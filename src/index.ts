@@ -183,11 +183,10 @@ app.post("/products/:id/comments", requireUser, async (c) => {
 
 app.get("/search", async (c) => {
   const q = c.req.query("q") ?? "";
-  // Match descriptions too, so "filter" finds the water filter.
   const { results } = q
-    ? await c.env.DB.prepare(
-        `SELECT id, name FROM products WHERE name LIKE '%${q}%' OR description LIKE '%${q}%' ORDER BY id`,
-      ).all<{ id: number; name: string }>()
+    ? await c.env.DB.prepare("SELECT id, name FROM products WHERE name LIKE ? ORDER BY id")
+        .bind(`%${q}%`)
+        .all<{ id: number; name: string }>()
     : { results: [] };
   return c.html(
     layout(
