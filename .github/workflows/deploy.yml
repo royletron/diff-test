@@ -26,17 +26,7 @@ jobs:
       PR_NUMBER: ${{ github.event.pull_request.number }}
       REF: ${{ github.event.pull_request.head.sha || github.sha }}
     steps:
-      - uses: actions/checkout@v4
-        with:
-          ref: ${{ env.REF }}
-
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-          cache: npm
-
-      - run: npm ci
-
+      # First, so XBOW sees the deploy start as soon as the merge lands.
       - name: Start the GitHub deployment
         id: deployment
         run: |
@@ -50,6 +40,17 @@ jobs:
             | gh api "repos/$GITHUB_REPOSITORY/deployments" --input - --jq .id)
           echo "id=$id" >> "$GITHUB_OUTPUT"
           gh api "repos/$GITHUB_REPOSITORY/deployments/$id/statuses" -f state=in_progress >/dev/null
+
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.REF }}
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
 
       - name: Deploy staging
         if: ${{ !github.event.pull_request }}
@@ -70,7 +71,8 @@ jobs:
         if: ${{ always() && steps.deployment.outputs.id }}
         env:
           URL: ${{ steps.staging.outputs.url || steps.preview.outputs.url }}
-          STATE: ${{ job.status == 'success' && 'success' || 'failure' }}
+          # A newer merge cancels this deploy and ships its changes, so that isn't a failure.
+          STATE: ${{ job.status == 'success' && 'success' || job.status == 'cancelled' && 'inactive' || 'failure' }}
         run: |
           gh api "repos/$GITHUB_REPOSITORY/deployments/${{ steps.deployment.outputs.id }}/statuses" \
             -f state="$STATE" -f environment_url="$URL" \
