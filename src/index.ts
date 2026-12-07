@@ -345,14 +345,13 @@ app.get("/unsubscribe", (c) => {
       ),
     );
   }
-  // Bold the address so people can check they unsubscribed the right one.
   return c.html(
     layout(
       "Unsubscribed",
       c.get("user"),
       html`<div class="${card} max-w-md">
         <p class="text-4xl">📭</p>
-        <p class="mt-3">${raw(`<strong>${email}</strong> won't receive any more marketing emails.`)}</p>
+        <p class="mt-3"><strong>${email}</strong> won't receive any more marketing emails.</p>
         <a href="/" class="${button} mt-6">Back to the shop</a>
       </div>`,
     ),
