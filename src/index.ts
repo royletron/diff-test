@@ -174,8 +174,12 @@ const requireAdmin = async (c: any, next: () => Promise<void>) => {
 
 app.get("/health", (c) => c.json({ ok: true }));
 
+const PRODUCT_ORDER = { name: "name", price: "price_cents", newest: "id DESC" } as const;
+
 app.get("/", async (c) => {
-  const { results } = await c.env.DB.prepare("SELECT id, name, tagline, emoji, category, price_cents FROM products ORDER BY id").all<{
+  const sort = c.req.query("sort");
+  const order = sort && sort in PRODUCT_ORDER ? PRODUCT_ORDER[sort as keyof typeof PRODUCT_ORDER] : "id";
+  const { results } = await c.env.DB.prepare(`SELECT id, name, tagline, emoji, category, price_cents FROM products ORDER BY ${order}`).all<{
     id: number;
     name: string;
     tagline: string;
