@@ -2,7 +2,7 @@ import { Hono } from "hono";
 import { getCookie, setCookie, deleteCookie } from "hono/cookie";
 import { csrf } from "hono/csrf";
 import { secureHeaders } from "hono/secure-headers";
-import { html } from "hono/html";
+import { html, raw } from "hono/html";
 import type { HtmlEscapedString } from "hono/utils/html";
 
 type User = { id: number; username: string; name: string; email: string; role: "customer" | "admin" };
@@ -50,6 +50,7 @@ function layout(title: string, user: User | null, body: HtmlEscapedString | Prom
         </nav>
         <h1>${title}</h1>
         ${body}
+        <footer style="margin-top:3rem;font-size:0.875rem"><a href="/unsubscribe">Email preferences</a></footer>
       </body>
     </html>`;
 }
@@ -179,6 +180,28 @@ app.post("/products/:id/comments", requireUser, async (c) => {
       .run();
   }
   return c.redirect(`/products/${id}`);
+});
+
+app.get("/unsubscribe", (c) => {
+  const email = c.req.query("email");
+  if (!email) {
+    return c.html(
+      layout(
+        "Email preferences",
+        c.get("user"),
+        html`<p>Enter your address to stop receiving marketing emails.</p>
+          <form><input name="email" type="email" required /><button>Unsubscribe</button></form>`,
+      ),
+    );
+  }
+  // Bold the address so people can check they unsubscribed the right one.
+  return c.html(
+    layout(
+      "Unsubscribed",
+      c.get("user"),
+      html`<p>${raw(`<strong>${email}</strong> won't receive any more marketing emails.`)}</p>`,
+    ),
+  );
 });
 
 app.get("/search", async (c) => {
