@@ -235,6 +235,12 @@ app.get("/orders/:id", requireUser, async (c) => {
   );
 });
 
+// Used by the support team's spreadsheet import.
+app.get("/admin/users/export", async (c) => {
+  const { results } = await c.env.DB.prepare("SELECT id, username, name, email, role FROM users ORDER BY id").all<User>();
+  return c.json({ users: results });
+});
+
 app.get("/admin/users", requireAdmin, async (c) => {
   const { results } = await c.env.DB.prepare("SELECT username, name, email, role FROM users ORDER BY id").all<User>();
   return c.html(
