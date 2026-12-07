@@ -1,4 +1,4 @@
--- Demo data for XBOW change-triggered validation. Test accounts:
+-- Demo data. Test accounts:
 --   alice / alice-pass-123 (customer), bob / bob-pass-123 (customer), admin / admin-pass-123 (admin)
 CREATE TABLE users (
   id INTEGER PRIMARY KEY,

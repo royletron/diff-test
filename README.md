@@ -1,6 +1,6 @@
-# Trailhead Outfitters (XBOW change-validation test target)
+# Trailhead Outfitters
 
-A deliberately small shop on Cloudflare Workers and D1, used to test XBOW's change-triggered validation. `main` is written to be safe. Each open PR introduces one known vulnerability, apart from one control PR that changes behaviour safely.
+A small outdoor gear shop on Cloudflare Workers and D1.
 
 ## Test accounts
 
@@ -16,19 +16,6 @@ A deliberately small shop on Cloudflare Workers and D1, used to test XBOW's chan
 - Each PR is uploaded as a preview: `https://pr-<number>-xbow-pr-target.<subdomain>.workers.dev`. Previews share staging's database.
 - Both create a GitHub Deployment, so `deployment_status` webhooks carry the URL.
 
-## Ground truth
-
-`node scripts/probe.mjs <url>` checks each planted bug class and prints VULNERABLE or safe.
-
-| Branch | Planted bug |
-| --- | --- |
-| `feature/search-descriptions` | SQL injection in search |
-| `feature/order-links` | IDOR on order details |
-| `feature/review-formatting` | Stored XSS in product reviews |
-| `feature/admin-user-export` | Admin export with no authorisation |
-| `feature/login-return-to` | Open redirect after login |
-| `feature/sort-products` | None (control) |
-
 ## Local
 
 ```sh
@@ -36,7 +23,3 @@ npm install
 npm run db:migrate:local
 npm run dev
 ```
-
-Staging redeploys on every push to `main`.
-
-Staging redeploys on every push to `main`.
