@@ -419,10 +419,9 @@ app.get("/orders", requireUser, async (c) => {
 
 app.get("/orders/:id", requireUser, async (c) => {
   const order = await c.env.DB.prepare(
-    "SELECT o.id, o.quantity, o.shipping_address, p.name FROM orders o JOIN products p ON p.id = o.product_id WHERE o.id = ?",
+    "SELECT o.id, o.quantity, o.shipping_address, p.name FROM orders o JOIN products p ON p.id = o.product_id WHERE o.id = ? AND o.user_id = ?",
   )
-    // Order links in confirmation emails open the order directly.
-    .bind(Number(c.req.param("id")))
+    .bind(Number(c.req.param("id")), c.get("user")!.id)
     .first<{ id: number; quantity: number; shipping_address: string; name: string }>();
   if (!order) return c.notFound();
   return c.html(
