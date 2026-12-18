@@ -17,6 +17,11 @@ async function hashPassword(password: string): Promise<string> {
   return [...new Uint8Array(digest)].map((b) => b.toString(16).padStart(2, "0")).join("");
 }
 
+/** **bold** and _italic_ in reviews. */
+function formatReview(body: string): string {
+  return body.replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>").replace(/_(.+?)_/g, "<em>$1</em>");
+}
+
 /** A path on this site, or "/" for anything that could leave it. */
 function safeNext(next: string | undefined): string {
   if (!next) return "/";
@@ -299,7 +304,7 @@ app.get("/products/:id", async (c) => {
             ${comments.map(
               (r) => html`<div class="${card} p-5">
                 <p class="text-sm font-semibold">${r.username} <span class="text-amber-500">★★★★★</span></p>
-                <p class="mt-1 text-pine-900/80">${r.body}</p>
+                <p class="mt-1 text-pine-900/80">${raw(formatReview(r.body))}</p>
               </div>`,
             )}
           </div>
