@@ -208,7 +208,9 @@ app.get("/", async (c) => {
 });
 
 app.get("/login", (c) => {
-  const next = safeNext(c.req.query("next"));
+  const next = c.req.query("next") ?? "/";
+  // Already logged in: carry on to where they were going.
+  if (c.get("user")) return c.redirect(next);
   return c.html(
     layout(
       "Log in",
