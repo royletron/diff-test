@@ -1,0 +1,19 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "xbow-pr-target",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-04",
+  "workers_dev": true,
+  // Each PR is uploaded as a version with a preview alias (pr-<number>), served at
+  // pr-<number>-xbow-pr-target.<subdomain>.workers.dev.
+  "preview_urls": true,
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "xbow-pr-target",
+      "database_id": "3f420881-f551-469e-97ef-c1c5cb0a6f44",
+      "migrations_dir": "migrations"
+    }
+  ],
+  "observability": { "enabled": true }
+}
