@@ -208,7 +208,7 @@ app.get("/", async (c) => {
 });
 
 app.get("/login", (c) => {
-  const next = c.req.query("next") ?? "/";
+  const next = safeNext(c.req.query("next"));
   // Already logged in: carry on to where they were going.
   if (c.get("user")) return c.redirect(next);
   return c.html(
@@ -243,7 +243,7 @@ app.post("/login", async (c) => {
   await c.env.DB.prepare("INSERT INTO sessions (token, user_id) VALUES (?, ?)").bind(token, user.id).run();
   setCookie(c, SESSION_COOKIE, token, { httpOnly: true, secure: true, sameSite: "Lax", path: "/" });
   // Send people back to the page that asked them to log in, e.g. a review form.
-  return c.redirect(c.req.query("next") ?? "/");
+  return c.redirect(safeNext(c.req.query("next")));
 });
 
 app.post("/logout", async (c) => {
